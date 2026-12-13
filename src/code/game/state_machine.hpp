@@ -2,9 +2,11 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include "game/player.hpp"
 
 enum class GAME_STATE
 {
+    PLAYING,
 
 };
 
@@ -24,4 +26,16 @@ public:
 
 private:
     double stateStartTime;
+};
+
+class Playing : public GameState
+{
+public:
+    Player player;
+
+    Playing();
+    ~Playing();
+
+    void Update(double deltaTime, GLFWwindow* window) override;
+    void Draw() override;
 };

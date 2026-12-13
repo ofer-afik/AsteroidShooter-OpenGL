@@ -1,0 +1,146 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.configuration }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        configuration: [Release, Debug]
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      ARCHIVE_NAME: FlappyBird-linux-${{ matrix.configuration }}.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev xorg-dev libwayland-dev wayland-protocols libxkbcommon-dev extra-cmake-modules zip
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+
+      - name: Build
+        run: cmake --build build --config ${{ matrix.configuration }} --parallel
+
+      - name: Stage executable and assets
+        run: |
+          cmake -E make_directory package/src/assets
+          cmake -E copy build/out/Game package/Game
+          cmake -E copy_directory src/assets/shaders package/src/assets/shaders
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FlappyBird-linux-${{ matrix.configuration }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create release ZIP
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
+        working-directory: package
+        run: zip -r "../$ARCHIVE_NAME" Game src/assets/shaders
+
+      - name: Attach ZIP to release
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$RELEASE_TAG" "package/$ARCHIVE_NAME" --clobber
+
+  windows:
+    name: Windows (${{ matrix.configuration }})
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        configuration: [Release, Debug]
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      ARCHIVE_NAME: FlappyBird-windows-${{ matrix.configuration }}.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+
+      - name: Build
+        run: cmake --build build --config ${{ matrix.configuration }} --parallel
+
+      - name: Stage executable and assets
+        run: |
+          cmake -E make_directory package/src/assets
+          cmake -E copy build/out/${{ matrix.configuration }}/Game.exe package/Game.exe
+          cmake -E copy_directory src/assets/shaders package/src/assets/shaders
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FlappyBird-windows-${{ matrix.configuration }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create release ZIP
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
+        working-directory: package
+        run: Compress-Archive -Path Game.exe, src -DestinationPath "../$env:ARCHIVE_NAME"
+
+      - name: Attach ZIP to release
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$env:RELEASE_TAG" "package/$env:ARCHIVE_NAME" --clobber
+
+  macos:
+    name: macOS (${{ matrix.configuration }})
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        configuration: [Release, Debug]
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      ARCHIVE_NAME: FlappyBird-macos-${{ matrix.configuration }}.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+
+      - name: Build
+        run: cmake --build build --config ${{ matrix.configuration }} --parallel
+
+      - name: Stage executable and assets
+        run: |
+          cmake -E make_directory package/src/assets
+          cmake -E copy build/out/Game package/Game
+          cmake -E copy_directory src/assets/shaders package/src/assets/shaders
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FlappyBird-macos-${{ matrix.configuration }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create release ZIP
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
+        working-directory: package
+        run: zip -r "../$ARCHIVE_NAME" Game src/assets/shaders
+
+      - name: Attach ZIP to release
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$RELEASE_TAG" "package/$ARCHIVE_NAME" --clobber

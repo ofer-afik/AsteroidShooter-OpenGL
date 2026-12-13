@@ -59,6 +59,7 @@ target_sources(Game
     src/code/core/shader.cpp
 
     src/code/game/state_machine.cpp
+    src/code/game/globals.cpp
 
     src/assets/quad_vertices.cpp
 )
