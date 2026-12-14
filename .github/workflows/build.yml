@@ -16,7 +16,7 @@ jobs:
         configuration: [Release, Debug]
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
-      ARCHIVE_NAME: FlappyBird-linux-${{ matrix.configuration }}.zip
+      ARCHIVE_NAME: AsteroidShooter-linux-${{ matrix.configuration }}.zip
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,7 +41,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: FlappyBird-linux-${{ matrix.configuration }}
+          name: AsteroidShooter-linux-${{ matrix.configuration }}
           path: package/
           if-no-files-found: error
           retention-days: 30
@@ -65,7 +65,7 @@ jobs:
         configuration: [Release, Debug]
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
-      ARCHIVE_NAME: FlappyBird-windows-${{ matrix.configuration }}.zip
+      ARCHIVE_NAME: AsteroidShooter-windows-${{ matrix.configuration }}.zip
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -85,7 +85,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: FlappyBird-windows-${{ matrix.configuration }}
+          name: AsteroidShooter-windows-${{ matrix.configuration }}
           path: package/
           if-no-files-found: error
           retention-days: 30
@@ -109,7 +109,7 @@ jobs:
         configuration: [Release, Debug]
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
-      ARCHIVE_NAME: FlappyBird-macos-${{ matrix.configuration }}.zip
+      ARCHIVE_NAME: AsteroidShooter-macos-${{ matrix.configuration }}.zip
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -129,7 +129,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: FlappyBird-macos-${{ matrix.configuration }}
+          name: AsteroidShooter-macos-${{ matrix.configuration }}
           path: package/
           if-no-files-found: error
           retention-days: 30
